@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assensus — Manejo de Objeciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0B11;
+    --surface:#13151E;
+    --surface2:#1A1D28;
+    --line:#282D3B;
+    --line-soft:#1F2330;
+    --gold:#D9A253;
+    --gold-dim:#8a6a3c;
+    --green:#5FA88F;
+    --text:#EDEAE2;
+    --muted:#98A0B3;
+    --muted2:#6A7183;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:'Inter',sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:42px 20px 40px;}
+
+  /* HEADER */
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;}
+  .brandrow{display:flex;align-items:center;justify-content:space-between;margin-top:12px;flex-wrap:wrap;gap:10px;}
+  .brand-mark{font-family:'Fraunces',serif;font-weight:600;font-size:22px;}
+  .brand-mark em{font-style:normal;color:var(--gold);}
+  .author-chip{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted2);}
+  .hero-title{
+    font-family:'Fraunces',serif;font-weight:600;font-size:clamp(25px,3.6vw,36px);
+    line-height:1.25;margin:24px 0 12px;max-width:760px;letter-spacing:-0.2px;
+  }
+  .hero-title .hl{color:var(--gold);}
+  .hero-sub{color:var(--muted);font-size:15px;max-width:620px;line-height:1.6;margin:0;}
+
+  .divider{height:1px;background:var(--line-soft);margin:34px 0 28px;}
+  .sec-label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.2px;color:var(--muted2);text-transform:uppercase;margin-bottom:18px;}
+
+  /* GRID DE FAMILIAS */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+  .fam-tile{
+    background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;
+    padding:20px 22px 18px;cursor:pointer;text-align:left;width:100%;
+    font-family:'Inter',sans-serif;color:var(--text);
+    transition:border-color .16s ease, transform .16s ease, background .16s ease;
+    position:relative;overflow:hidden;
+  }
+  .fam-tile::before{
+    content:'';position:absolute;left:0;top:0;width:3px;height:100%;
+    background:var(--c);opacity:.85;
+  }
+  .fam-tile:hover{border-color:var(--c);transform:translateY(-2px);background:var(--surface2);}
+  .tile-top{display:flex;align-items:center;gap:11px;margin-bottom:3px;}
+  .tile-emoji{font-size:21px;}
+  .tile-name{font-family:'Fraunces',serif;font-size:19px;font-weight:600;}
+  .tile-emotion{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--c);margin-bottom:12px;}
+  .tile-list{list-style:none;padding:0;margin:0;}
+  .tile-list li{
+    font-size:13px;color:var(--muted);line-height:1.55;padding-left:13px;position:relative;
+  }
+  .tile-list li::before{content:'';position:absolute;left:0;top:9px;width:4px;height:4px;border-radius:50%;background:var(--muted2);}
+  .tile-more{font-size:12px;color:var(--muted2);margin-top:7px;padding-left:13px;}
+  .tile-cta{margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--c);opacity:.9;}
+
+  /* DETALLE */
+  .backbtn{
+    display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);
+    color:var(--muted);padding:8px 14px;border-radius:20px;font-size:13px;cursor:pointer;
+    font-family:'Inter',sans-serif;transition:all .15s ease;margin-bottom:24px;
+  }
+  .backbtn:hover{border-color:var(--gold-dim);color:var(--gold);}
+
+  .det-head{display:flex;align-items:flex-start;gap:15px;margin-bottom:6px;}
+  .det-emoji{font-size:36px;line-height:1;}
+  .det-name{font-family:'Fraunces',serif;font-size:31px;font-weight:600;margin:0 0 3px;letter-spacing:-0.3px;}
+  .det-emotion{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--c);}
+  .det-feeling{
+    margin:20px 0 0;padding:16px 20px;border-left:3px solid var(--c);
+    background:color-mix(in srgb, var(--c) 11%, transparent);border-radius:0 8px 8px 0;
+    font-family:'Fraunces',serif;font-style:italic;font-size:17px;line-height:1.55;color:#EFEAE6;
+  }
+  .det-phrases{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px;}
+  .ph{background:var(--surface2);border:1px solid var(--line);color:var(--muted);padding:5px 11px;border-radius:16px;font-size:12.5px;}
+
+  .block{margin-top:16px;background:var(--surface);border:1px solid var(--line-soft);border-radius:13px;padding:22px 24px;position:relative;}
+  .block-num{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;
+    color:var(--gold);margin-bottom:9px;
+  }
+  .block-title{font-family:'Fraunces',serif;font-size:19px;font-weight:600;margin:0 0 13px;}
+  .script{
+    font-family:'Fraunces',serif;font-size:16.5px;line-height:1.75;color:#EDEAE2;white-space:pre-line;
+  }
+  .note{margin-top:14px;font-size:12.5px;color:var(--muted2);font-style:italic;}
+
+  .lvl{border-top:1px solid var(--line-soft);padding-top:20px;margin-top:20px;}
+  .lvl:first-of-type{border-top:none;padding-top:0;margin-top:0;}
+  .lvl-head{display:flex;align-items:center;gap:10px;margin-bottom:11px;flex-wrap:wrap;}
+  .lvl-tag{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.8px;text-transform:uppercase;
+    border:1px solid var(--line);color:var(--muted);padding:3px 9px;border-radius:12px;
+  }
+  .lvl-tag.t1{border-color:#4a7f6c;color:#7EC4AB;}
+  .lvl-tag.t2{border-color:#7a6a3c;color:#D9A253;}
+  .lvl-tag.t3{border-color:#7a5060;color:#DE8FA4;}
+  .lvl-tag.t4{border-color:#8a4048;color:#F2707C;}
+  .lvl-when{font-size:12.5px;color:var(--muted2);}
+  .lvl-si{
+    margin-top:12px;padding:11px 15px;background:rgba(95,168,143,.09);
+    border-left:2px solid var(--green);border-radius:0 6px 6px 0;
+    font-size:14.5px;line-height:1.6;color:#CFE3DB;
+  }
+  .lvl-si b{color:var(--green);font-weight:600;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;display:block;margin-bottom:5px;}
+
+  .cierre-block{border-color:rgba(95,168,143,.35);}
+  .cierre-block .block-num{color:var(--green);}
+
+  /* --- rastro de niveles superados --- */
+  .trail-item{
+    display:flex;align-items:center;gap:10px;padding:9px 0;
+    border-bottom:1px dashed var(--line-soft);opacity:.55;
+  }
+  .trail-text{font-size:12.5px;color:var(--muted2);}
+  .trail-item + .lvl{padding-top:20px;}
+
+  /* --- tarjetas de decisión --- */
+  .branch-label{
+    margin-top:22px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    letter-spacing:1px;text-transform:uppercase;color:var(--muted2);
+  }
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:11px;}
+  .branch-card{
+    text-align:left;cursor:pointer;font-family:'Inter',sans-serif;color:var(--text);
+    background:var(--surface2);border:1px solid var(--line);border-radius:12px;
+    padding:16px 17px 14px;transition:all .15s ease;
+  }
+  .branch-card:hover{transform:translateY(-2px);}
+  .bc-icon{
+    width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:600;margin-bottom:10px;
+  }
+  .bc-title{font-family:'Fraunces',serif;font-size:17px;font-weight:600;margin-bottom:3px;}
+  .bc-sub{font-size:12.5px;color:var(--muted2);line-height:1.45;min-height:34px;}
+  .bc-go{margin-top:9px;font-family:'IBM Plex Mono',monospace;font-size:11px;}
+
+  .branch-card.yes .bc-icon{background:rgba(95,168,143,.16);color:var(--green);}
+  .branch-card.yes .bc-go{color:var(--green);}
+  .branch-card.yes:hover{border-color:var(--green);background:rgba(95,168,143,.07);}
+  .branch-card.no .bc-icon{background:rgba(217,162,83,.14);color:var(--gold);}
+  .branch-card.no .bc-go{color:var(--gold);}
+  .branch-card.no:hover{border-color:var(--gold-dim);background:rgba(217,162,83,.05);}
+
+  .reset-btn{
+    margin-top:18px;background:none;border:1px solid var(--line);color:var(--muted2);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:7px 13px;border-radius:16px;
+    cursor:pointer;transition:all .15s ease;
+  }
+  .reset-btn:hover{border-color:var(--gold-dim);color:var(--gold);}
+
+  /* --- paso 4 bloqueado --- */
+  .block.locked{border-style:dashed;background:transparent;}
+  .muted-num{color:var(--muted2)!important;}
+  .locked-text{font-size:13.5px;color:var(--muted2);line-height:1.6;}
+
+  /* FOOTER */
+  .siteFooter{margin-top:52px;padding-top:22px;border-top:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+  .foot-left{display:flex;align-items:center;gap:12px;}
+  .foot-avatar{width:38px;height:38px;border-radius:50%;flex:none;background:linear-gradient(140deg,#D9A253,#8B3A46);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:600;color:#13151E;font-size:14px;}
+  .foot-name{font-family:'Fraunces',serif;font-style:italic;font-size:15px;}
+  .foot-role{font-size:11.5px;color:var(--muted2);font-family:'IBM Plex Mono',monospace;}
+  .foot-tag{font-size:11.5px;color:var(--muted2);font-family:'IBM Plex Mono',monospace;}
+
+  @media(max-width:680px){
+    .grid{grid-template-columns:1fr;}
+    .block{padding:20px 18px;}
+    .det-name{font-size:26px;}
+    .script{font-size:15.5px;}
+    .branch{grid-template-columns:1fr;}
+    .bc-sub{min-height:0;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">Método de cierre no invasivo</div>
+  <div class="brandrow">
+    <div class="brand-mark">A<em>ssensus</em></div>
+    <div class="author-chip">creado por Oscar Triana</div>
+  </div>
+
+  <h1 class="hero-title">No tratamos de <span class="hl">convencer</span>: hacemos preguntas de impacto para que el cliente se convenza <span class="hl">solo</span>.</h1>
+  <p class="hero-sub">Las 8 familias de objeciones que existen, con el guion completo para resolver cada una. Entra a la que necesites y sigue la secuencia: Validar, Entender, Assensus y Cierre.</p>
+
+  <div class="divider"></div>
+  <div id="stage"></div>
+
+  <div class="siteFooter">
+    <div class="foot-left">
+      <div class="foot-avatar">OT</div>
+      <div>
+        <div class="foot-name">Oscar Triana</div>
+        <div class="foot-role">Creador del Método Assensus</div>
+      </div>
+    </div>
+    <div class="foot-tag">El cliente ya sabe que sí. Solo hay que preguntar bien.</div>
+  </div>
+</div>
+
+<script>
+const FAMILIES = [
+{ id:'incertidumbre', emoji:'😰', name:'Incertidumbre', emotion:'Miedo', color:'#6C8EEF',
+  feeling:'"¿Y si me equivoco?" — el cliente no rechaza tu propuesta, rechaza el riesgo de decidir mal.',
+  phrases:['Quiero pensarlo','Necesito analizarlo','Déjame dormirlo','No decido en caliente','No quiero apresurarme','Llámame mañana','Envíame la información','Quiero investigar primero'],
+  validar:'[Nombre], me encanta que quieras pensarlo con calma. Eso me dice que no eres de las personas que deciden sin sentido, sino de las que piensan con cabeza fría antes de actuar. Eso habla muy bien de ti.',
+  entender:'Cuando dices que quieres pensarlo... ¿qué es exactamente lo que quieres pensar? ¿Es sobre si esto funciona? ¿Sobre el dinero? ¿O sobre si esto realmente es para ti?',
+  niveles:[
+    {tone:'Suave', texto:'Perfecto. Y dime algo... si hoy no existiera ninguna duda, ¿tomarías la decisión ahora mismo?',
+     si:'Entonces lo que tenemos enfrente no es una decisión, es una duda puntual. Resolvámosla juntos ahora mismo, para que no tengas que cargar con ella hasta mañana.'},
+    {tone:'Firme', texto:'Te entiendo. Ahora déjame preguntarte algo: ¿cuánto tiempo llevas pensando en dar este paso, incluso antes de hablar conmigo hoy?\n\n...\n\nEntonces esto no es nuevo para ti. La pregunta ya no es si lo vas a hacer, es cuándo. Y las decisiones que se posponen casi nunca se toman en mejores condiciones que hoy.',
+     si:'Justo por eso: ya lo venías pensando. Hoy simplemente es el día en que dejas de posponerlo.'},
+    {tone:'Profundo', texto:'[Nombre], quiero preguntarte algo con respeto. Cuando dices "necesito pensarlo"... ¿es que realmente te falta información, o es que sientes miedo de equivocarte?\n\n...\n\nSi es miedo, es completamente normal. Pero el miedo no se resuelve con más tiempo, se resuelve con información y con dar el primer paso.',
+     si:'Ese miedo que sientes es señal de que esto te importa de verdad. Y eso, justamente, es lo que te va a mover a hacerlo bien.'},
+    {tone:'Directo', texto:'Con todo respeto, [Nombre]... "pensarlo" casi nunca cambia lo que ya sentimos hoy. Lo único que cambia es que mañana tendrás la misma decisión, pero un día menos para construir el resultado que quieres. Yo no quiero venderte nada que no sea para ti. Pero si esto es para ti... ¿por qué esperar a mañana lo que ya sabes que quieres hacer?',
+     si:'Exacto. Ya lo sabes. Vamos a dejar de darle vueltas y a resolverlo ahora.'}
+  ],
+  cierre:'Hagamos algo: resolvamos ahora mismo la única duda real que te queda, y avanzamos. ¿Cuál es esa duda puntual?'
+},
+{ id:'autoridad', emoji:'🤝', name:'Autoridad', emotion:'Necesidad de validación', color:'#4FD1C5',
+  feeling:'"Quiero sentir que esta decisión también está respaldada por alguien importante para mí."',
+  phrases:['Tengo que hablar con mi esposa','Tengo que consultarlo con mi esposo','Debo hablar con mi socio','Mi familia decide','Mi jefe debe aprobar','Mi contador debe revisarlo'],
+  validar:'[Nombre], primero quiero felicitarte. Hoy en día son muy pocas las personas que tienen una relación donde realmente toman decisiones juntos. Habla muy bien de ti que quieras tenerla en cuenta.',
+  entender:'Cuando dices que quieres hablar con ella/él... ¿qué significa exactamente? ¿Necesitas su aprobación? ¿Necesitas ayuda económica? ¿Quieres escuchar su opinión? ¿O hay algo que a ti mismo te genere inseguridad?',
+  niveles:[
+    {tone:'Suave', texto:'Perfecto. Y si ella/él estuviera aquí contigo ahora mismo... ¿qué crees que te diría?\n\n...\n\nEntonces realmente ya tienes la respuesta. La conversación sería simplemente compartirle una decisión que ambos ya apoyarían.',
+     si:'Exacto. Ya tienes la respuesta. Avancemos y luego se lo cuentas como la buena noticia que es.'},
+    {tone:'Firme', texto:'Déjame hacerte una pregunta. Si mañana apareciera una oportunidad que duplicara los ingresos de tu familia... ¿esperarías varios días para tomar acción, o buscarías la forma de aprovecharla mientras aún existe?\n\n...\n\n¿No crees que las oportunidades también tienen una ventana de tiempo?',
+     si:'Así es. Y esta es una de esas ventanas. Avancemos mientras sigue abierta.'},
+    {tone:'Profundo', texto:'Tú conoces mejor a tu esposa/esposo que yo. Déjame preguntarte algo: ¿crees que estaría orgulloso(a) de alguien que toma decisiones pensando en mejorar el futuro de su hogar, o de alguien que deja pasar oportunidades por miedo?\n\n...(silencio)...',
+     si:'Esa es la respuesta que ya sentías por dentro. Vamos a honrarla.'},
+    {tone:'Directo', texto:'Con muchísimo respeto: siento que la conversación ya dejó de ser sobre tu esposa/esposo. Creo que estamos hablando del miedo que tú sientes de tomar la decisión. Y no pasa nada, es completamente normal. Pero si eso es lo que realmente está pasando... trabajemos sobre eso. ¿Qué es exactamente lo que te preocupa?',
+     si:'Ahí está. Trabajemos justo sobre eso y avancemos hoy.'}
+  ],
+  cierre:'Entonces ya no es una decisión de dos personas separadas por un mensaje de texto: es una decisión que ya tomaste tú, y que vas a compartir como algo bueno. Avancemos ahora.'
+},
+{ id:'inversion', emoji:'💰', name:'Inversión', emotion:'Pérdida', color:'#E8B34D',
+  feeling:'"¿Y si pierdo mi dinero?" — el cliente protege lo que ya tiene más de lo que valora lo que puede ganar.',
+  phrases:['No tengo dinero','Está muy caro','No tengo la tarjeta','Estoy endeudado','Espero la quincena','Espero una comisión','Ahora no puedo'],
+  validar:'[Nombre], respeto muchísimo que seas alguien que cuida su dinero. Eso significa que eres una persona responsable con sus finanzas, y ese es justamente el tipo de persona que sabe aprovechar bien una inversión cuando la ve clara.',
+  entender:'Cuando dices que está caro... ¿caro comparado con qué? ¿Es que el monto no está disponible ahora mismo, o es que todavía no ves con claridad el valor que vas a recibir a cambio?',
+  niveles:[
+    {tone:'Suave', texto:'Dime algo: si el dinero no fuera un obstáculo hoy... ¿tomarías la decisión?',
+     si:'Entonces el problema no es la decisión, es la forma de pagarla. Busquemos juntos la manera.'},
+    {tone:'Firme', texto:'¿Cuánto te ha costado NO tomar acción hasta hoy? Piensa en el tiempo, las oportunidades y el dinero que se ha ido en cosas que no te acercan a donde quieres estar.',
+     si:'Justo eso es lo que no queremos que se siga repitiendo. Cambiemos esa historia hoy.'},
+    {tone:'Profundo', texto:'[Nombre], una inversión no es un gasto, es dinero que trabaja para ti. La pregunta no es si tienes el dinero hoy, es si esto te va a devolver más de lo que cuesta. ¿Tú sientes que sí?',
+     si:'Entonces ya tienes claro el valor. Solo falta resolver la forma.'},
+    {tone:'Directo', texto:'Con respeto: "no tengo dinero" casi nunca significa eso de forma literal. Muchas veces significa "no estoy seguro de que valga la pena". Si el valor está claro, encontramos la forma de pagarlo. ¿Es el valor lo que no está claro, o es realmente el dinero?',
+     si:'Perfecto, entonces enfoquémonos solo en encontrar la forma que mejor se ajuste a ti.'}
+  ],
+  cierre:'Veamos juntos qué opción de pago se ajusta a tu momento actual, y avanzamos hoy mismo.'
+},
+{ id:'comparacion', emoji:'🔍', name:'Comparación', emotion:'Búsqueda de certeza', color:'#A78BFA',
+  feeling:'"¿Y si existe una mejor opción?" — el cliente teme decidir y descubrir después que había algo mejor.',
+  phrases:['Quiero ver otras opciones','Estoy comparando','Voy a revisar otras academias','Quiero cotizar','¿Qué los hace diferentes?','Hay otra empresa más barata'],
+  validar:'Me parece súper inteligente que quieras comparar. Las personas que comparan son las que después no se arrepienten de su decisión, porque decidieron con información.',
+  entender:'Cuando dices que quieres ver otras opciones... ¿qué es exactamente lo que buscas encontrar en esa comparación? ¿Precio, resultados, contenido, o confianza en la marca?',
+  niveles:[
+    {tone:'Suave', texto:'Y dime, de lo que ya conoces de nosotros hasta ahora... ¿hay algo que ya te genere confianza o que te guste más que en otras opciones?',
+     si:'Entonces ya tienes un criterio ganador. ¿Qué sentido tiene seguir comparando algo que ya sabes que prefieres?'},
+    {tone:'Firme', texto:'¿Cuánto tiempo llevas comparando opciones antes de hablar conmigo?\n\n...\n\nEntonces el problema no es falta de opciones, es que ninguna te ha convencido del todo todavía. ¿Qué te haría falta ver aquí para estar seguro?',
+     si:'Perfecto, resolvamos justo eso ahora mismo.'},
+    {tone:'Profundo', texto:'[Nombre], comparar está bien, pero comparar para siempre es una forma elegante de no decidir. En algún momento hay que elegir con la mejor información disponible, no con toda la información posible, porque esa nunca termina de llegar.',
+     si:'Y esa mejor información, ya la tienes hoy.'},
+    {tone:'Directo', texto:'Con todo respeto, si seguimos comparando indefinidamente, el único resultado seguro es que no avances con nadie. ¿Qué necesitas de mí ahora mismo para sentir que esta es tu mejor opción?',
+     si:'Entonces démoslo ahora, y avanzamos hoy.'}
+  ],
+  cierre:'Resolvamos esa última duda ahora mismo y arrancamos hoy.'
+},
+{ id:'confianza', emoji:'🛡️', name:'Confianza', emotion:'Desconfianza', color:'#F2606B',
+  feeling:'"¿Y si me engañan?" — el cliente no duda de ti solamente, duda de que algo así pueda ser real.',
+  phrases:['¿Cómo sé que funciona?','Ya me estafaron','No creo en cursos','No conozco la empresa','¿Qué garantía tengo?','¿Y si no funciona?'],
+  validar:'Que dudes me parece perfecto, sobre todo hoy en día donde hay tanta gente que promete y no cumple. Me parece sano que no confíes en cualquiera.',
+  entender:'Cuando dices que no sabes si funciona... ¿es desconfianza hacia el método, hacia la empresa, o hacia ti mismo y tu capacidad de aplicarlo?',
+  niveles:[
+    {tone:'Suave', texto:'¿Conoces a alguien, aunque sea de forma indirecta, a quien le haya funcionado algo parecido a esto?',
+     si:'Entonces ya sabes que sí es posible. La pregunta es si tú también quieres ser esa persona.'},
+    {tone:'Firme', texto:'Toda persona que ha logrado algo grande, en algún momento tuvo que confiar antes de tener el 100% de la certeza. Si esperas la certeza total, nunca vas a dar el primer paso en nada de tu vida.',
+     si:'Y ese primer paso es justo el que estás por dar hoy.'},
+    {tone:'Profundo', texto:'[Nombre], entiendo la desconfianza. Pero déjame preguntarte: ¿qué garantía real existe en la vida antes de intentar algo? Ninguna. La única forma de comprobar si funciona, es dando el paso con la información que ya tienes.',
+     si:'Y esa información, hoy, ya es suficiente para decidir.'},
+    {tone:'Directo', texto:'Con respeto: si esperas una garantía perfecta, nunca vas a avanzar en nada, ni aquí ni en ningún otro lado. La pregunta real es: ¿sientes que la información que te he dado hasta ahora es seria y transparente?',
+     si:'Entonces confiemos en eso, y avancemos con esa base.'}
+  ],
+  cierre:'Avancemos con la confianza que ya construimos hoy, paso a paso.'
+},
+{ id:'tiempo', emoji:'😵', name:'Tiempo', emotion:'Saturación', color:'#F2994A',
+  feeling:'"No sé cómo voy a hacer para cumplir." — el cliente no rechaza la oferta, rechaza otra carga más.',
+  phrases:['No tengo tiempo','Trabajo todo el día','Estoy muy ocupado','Mi horario no me deja','Viajo mucho','Tengo muchas responsabilidades'],
+  validar:'Que cuides tu tiempo me dice que eres una persona comprometida con lo que ya tienes en tus manos. Eso es admirable.',
+  entender:'Cuando dices que no tienes tiempo... ¿es que literalmente no tienes ni un minuto libre en el día, o es que todavía no sabes cómo acomodar esto dentro de lo que ya haces?',
+  niveles:[
+    {tone:'Suave', texto:'Si esto te tomara solo un par de horas a la semana, y te ayudara justamente a resolver la falta de tiempo que sientes hoy... ¿le harías espacio?',
+     si:'Entonces no es que no tengas tiempo, es que no habías visto todavía cómo esto te devuelve tiempo a futuro.'},
+    {tone:'Firme', texto:'Todos tenemos las mismas 24 horas. La diferencia no es el tiempo que tenemos, es en qué decidimos invertirlo. ¿En qué se está yendo tu tiempo hoy que sientes que no te acerca a donde quieres estar?',
+     si:'Justo eso es lo que vamos a empezar a cambiar desde hoy.'},
+    {tone:'Profundo', texto:'[Nombre], si seguimos esperando a "tener tiempo", ese momento nunca llega solo, hay que crearlo. ¿Qué pasaría si en un año sigues exactamente en el mismo punto, solo porque nunca "tuviste tiempo"?',
+     si:'Exacto, y ese es justamente el riesgo que no queremos correr.'},
+    {tone:'Directo', texto:'Con todo respeto, la falta de tiempo casi siempre es falta de prioridad. Y no te estoy juzgando, todos lo hacemos. La pregunta es: ¿esto es una prioridad para ti o no?',
+     si:'Si es una prioridad, entonces le hacemos espacio ahora mismo.'}
+  ],
+  cierre:'Busquemos juntos cómo acomodarlo en tu semana, ahora mismo, y arrancamos hoy.'
+},
+{ id:'capacidad', emoji:'😟', name:'Capacidad', emotion:'Inseguridad', color:'#EC6FA5',
+  feeling:'"¿Y si no soy capaz de lograrlo?" — el cliente no duda del producto, duda de sí mismo.',
+  phrases:['No soy bueno para vender','Nunca he vendido','Soy muy tímido','No tengo experiencia','Soy muy viejo','Soy muy joven','No creo ser capaz'],
+  validar:'Que reconozcas tus dudas sobre ti mismo dice que eres una persona honesta y consciente, y eso ya es una gran cualidad para empezar cualquier cosa nueva.',
+  entender:'Cuando dices que no eres capaz... ¿es porque ya lo intentaste antes y no funcionó, o es un miedo hacia algo que todavía no has intentado?',
+  niveles:[
+    {tone:'Suave', texto:'¿Alguna vez en tu vida hiciste algo por primera vez, sin experiencia previa, y terminó saliendo bien?',
+     si:'Entonces ya sabes que la falta de experiencia no te ha detenido antes. ¿Por qué sería diferente ahora?'},
+    {tone:'Firme', texto:'Nadie nace sabiendo. Todos los que hoy son buenos en algo, un día no supieron nada de eso. La única diferencia entre ellos y las personas que se quedan igual, es que decidieron empezar sin sentirse 100% listos.',
+     si:'Y tú puedes empezar exactamente igual que ellos: hoy.'},
+    {tone:'Profundo', texto:'[Nombre], si esperas sentirte capaz antes de empezar, nunca vas a empezar, porque la capacidad se construye haciendo, no esperando. ¿Qué es lo peor que podría pasar si lo intentas y te acompañamos en el proceso?',
+     si:'Y con acompañamiento, ese riesgo se reduce muchísimo.'},
+    {tone:'Directo', texto:'Con respeto: "no soy capaz" casi siempre es miedo disfrazado de realidad. Y el miedo no se va pensando, se va actuando. ¿Qué necesitarías sentir para dar este paso, sabiendo que no vas a estar solo?',
+     si:'Perfecto, entonces vamos a construir eso juntos desde el primer día.'}
+  ],
+  cierre:'No vas a hacerlo solo, te vamos a acompañar paso a paso. Empecemos hoy.'
+},
+{ id:'momento', emoji:'⏳', name:'Momento', emotion:'Esperanza', color:'#4ADE80',
+  feeling:'"Tal vez más adelante sea más fácil." — el cliente cree que el tiempo va a resolver algo que solo la acción resuelve.',
+  phrases:['El próximo mes','Después de vacaciones','Cuando salga de deudas','Cuando tenga más tiempo','Primero termino otro curso','Más adelante'],
+  validar:'Que quieras hacerlo en el momento correcto me dice que piensas de forma estratégica, y eso está muy bien.',
+  entender:'Cuando dices que el próximo mes... ¿qué específicamente va a cambiar entre hoy y ese momento, que hará que sea más fácil decidir?',
+  niveles:[
+    {tone:'Suave', texto:'¿Ya te ha pasado antes que dijiste "lo hago después" y ese después nunca llegó, o llegó con las mismas excusas de antes?',
+     si:'Entonces ya sabes que esperar el momento perfecto casi nunca funciona. El momento perfecto se crea, no se espera.'},
+    {tone:'Firme', texto:'La verdad es que siempre va a haber una buena razón para esperar: otro gasto, otro mes ocupado, otra excusa válida. La pregunta es si vas a dejar que las circunstancias decidan por ti, o si tú vas a decidir a pesar de las circunstancias.',
+     si:'Y eso es justo lo que estás haciendo ahora, al decidir tú.'},
+    {tone:'Profundo', texto:'Si el próximo mes tampoco es el momento, ¿cuál sería? Muchas veces "después" es solo una forma amable de decir "no ahora", sin querer decir "no".',
+     si:'Y en el fondo, tú ya sabes que sí quieres decir que sí.'},
+    {tone:'Directo', texto:'Con todo respeto, el mejor momento para empezar algo casi nunca se siente perfecto, se siente incómodo. Eso es normal, así se sienten todas las decisiones importantes. ¿Qué tendría que pasar para que hoy sea ese momento?',
+     si:'Entonces que sea justo eso. Hoy es el día.'}
+  ],
+  cierre:'Hagamos que hoy sea el día. Empecemos ahora mismo.'
+}
+];
+
+const stage = document.getElementById('stage');
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>');
+
+function renderList(){
+  stage.innerHTML = `
+    <div class="sec-label">Las 8 familias de objeciones</div>
+    <div class="grid">
+      ${FAMILIES.map(f=>`
+        <button class="fam-tile" data-id="${f.id}" style="--c:${f.color};">
+          <div class="tile-top"><span class="tile-emoji">${f.emoji}</span><span class="tile-name">${f.name}</span></div>
+          <div class="tile-emotion">${f.emotion}</div>
+          <ul class="tile-list">
+            ${f.phrases.slice(0,4).map(p=>`<li>"${p}"</li>`).join('')}
+          </ul>
+          ${f.phrases.length>4? `<div class="tile-more">+ ${f.phrases.length-4} objeciones más</div>`:''}
+          <div class="tile-cta">Ver cómo se resuelve →</div>
+        </button>
+      `).join('')}
+    </div>`;
+  stage.querySelectorAll('.fam-tile').forEach(el=>{
+    el.addEventListener('click', ()=>renderDetail(el.dataset.id));
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+const TONE_CLASS = ['t1','t2','t3','t4'];
+const CUANDO = ['Empieza siempre aquí','Si sigue dudando','Si vuelve a dudar','Si insiste — última capa'];
+
+function renderDetail(id, level, closedAt){
+  const f = FAMILIES.find(x=>x.id===id);
+  const lvl = level||0;
+  const cerrado = closedAt!==undefined && closedAt!==null;
+
+  // rastro de niveles que el cliente ya no destrabó
+  const trail = [];
+  for(let i=0;i<lvl;i++){
+    trail.push(`
+      <div class="trail-item">
+        <span class="lvl-tag ${TONE_CLASS[i]}">${i+1} · ${f.niveles[i].tone}</span>
+        <span class="trail-text">Siguió dudando · subiste de nivel</span>
+      </div>`);
+  }
+
+  let assensusBody;
+  if(cerrado){
+    assensusBody = `
+      ${trail.join('')}
+      <div class="lvl">
+        <div class="lvl-head">
+          <span class="lvl-tag ${TONE_CLASS[closedAt]}">${closedAt+1} · ${f.niveles[closedAt].tone}</span>
+          <span class="lvl-when">Aquí se destrabó</span>
+        </div>
+        <div class="script">${esc(f.niveles[closedAt].texto)}</div>
+        <div class="lvl-si"><b>Dijo que sí — refuerza así</b>${esc(f.niveles[closedAt].si)}</div>
+      </div>
+      <button class="reset-btn" id="resetBtn">↺ Reiniciar esta objeción</button>`;
+  } else {
+    const n = f.niveles[lvl];
+    const isLast = lvl === f.niveles.length-1;
+    assensusBody = `
+      ${trail.join('')}
+      <div class="lvl">
+        <div class="lvl-head">
+          <span class="lvl-tag ${TONE_CLASS[lvl]}">${lvl+1} · ${n.tone}</span>
+          <span class="lvl-when">${CUANDO[lvl]}</span>
+        </div>
+        <div class="script">${esc(n.texto)}</div>
+      </div>
+      <div class="branch-label">¿Qué respondió el cliente?</div>
+      <div class="branch">
+        <button class="branch-card yes" id="yesBtn">
+          <div class="bc-icon">✓</div>
+          <div class="bc-title">Dijo que sí</div>
+          <div class="bc-sub">Se destrabó, cede o acepta</div>
+          <div class="bc-go">Ir al cierre →</div>
+        </button>
+        <button class="branch-card no" id="noBtn">
+          <div class="bc-icon">✕</div>
+          <div class="bc-title">Dijo que no</div>
+          <div class="bc-sub">${isLast? 'Insiste después de los 4 niveles' : 'Sigue dudando o evade'}</div>
+          <div class="bc-go">${isLast? 'Cerrar de todas formas →' : 'Subir al nivel '+(lvl+2)+' →'}</div>
+        </button>
+      </div>
+      ${lvl>0? `<button class="reset-btn" id="resetBtn">↺ Reiniciar esta objeción</button>`:''}`;
+  }
+
+  const cierreBlock = cerrado ? `
+      <div class="block cierre-block">
+        <div class="block-num">Paso 4 · Cierre inmediato</div>
+        <h3 class="block-title">Nunca termines con una explicación. Termina con una acción.</h3>
+        <div class="script">${esc(f.cierre)}</div>
+        <div class="note">Pasa directo al siguiente paso concreto: inscripción, pago o agenda. No vuelvas a explicar.</div>
+      </div>` : `
+      <div class="block locked">
+        <div class="block-num muted-num">Paso 4 · Cierre inmediato</div>
+        <div class="locked-text">Se desbloquea cuando el cliente dice que sí en alguno de los niveles.</div>
+      </div>`;
+
+  stage.innerHTML = `
+    <button class="backbtn" id="back">← Todas las objeciones</button>
+    <div style="--c:${f.color};">
+      <div class="det-head">
+        <div class="det-emoji">${f.emoji}</div>
+        <div>
+          <p class="det-name">${f.name}</p>
+          <div class="det-emotion">Emoción dominante · ${f.emotion}</div>
+        </div>
+      </div>
+      <div class="det-feeling">${esc(f.feeling)}</div>
+      <div class="det-phrases">${f.phrases.map(p=>`<span class="ph">"${p}"</span>`).join('')}</div>
+
+      <div class="block">
+        <div class="block-num">Paso 1 · Validar</div>
+        <h3 class="block-title">Hazlo sentir inteligente por pensar como piensa</h3>
+        <div class="script">${esc(f.validar)}</div>
+        <div class="note">Nunca contradigas. La validación baja la guardia y abre la conversación real.</div>
+      </div>
+
+      <div class="block">
+        <div class="block-num">Paso 2 · Entender</div>
+        <h3 class="block-title">Descubre la objeción verdadera</h3>
+        <div class="script">${esc(f.entender)}</div>
+        <div class="note">Nunca asumas. Escucha su respuesta antes de avanzar: aquí empieza Assensus.</div>
+      </div>
+
+      <div class="block">
+        <div class="block-num">Paso 3 · Assensus</div>
+        <h3 class="block-title">Preguntas de impacto, en escalera</h3>
+        ${assensusBody}
+      </div>
+
+      ${cierreBlock}
+    </div>`;
+
+  document.getElementById('back').addEventListener('click', renderList);
+  const reset = document.getElementById('resetBtn');
+  if(reset) reset.addEventListener('click', ()=>renderDetail(id,0,null));
+
+  const yes = document.getElementById('yesBtn');
+  const no = document.getElementById('noBtn');
+  if(yes) yes.addEventListener('click', ()=>{
+    renderDetail(id, lvl, lvl);
+    document.querySelector('.cierre-block')?.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+  if(no) no.addEventListener('click', ()=>{
+    const isLast = lvl === f.niveles.length-1;
+    if(isLast){
+      renderDetail(id, lvl, lvl);
+      document.querySelector('.cierre-block')?.scrollIntoView({behavior:'smooth', block:'center'});
+    } else {
+      renderDetail(id, lvl+1, null);
+      document.querySelector('.branch')?.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+  });
+
+  if(level===undefined) window.scrollTo({top:0, behavior:'smooth'});
+}
+
+renderList();
+</script>
+</body>
+</html>
